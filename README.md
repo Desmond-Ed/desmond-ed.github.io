@@ -1,0 +1,20 @@
+# Desmond Eguono | Engineering Portfolio
+
+Static portfolio showcasing live backend, security, public-interest, and AI systems built by **Desmond Eguono**.
+
+- **GitHub Pages:** https://desmond-ed.github.io
+- **Cloudflare Pages:** https://desmond-eguono.pages.dev
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Production Build
+
+```bash
+npm run typecheck
+npm run build
+```
