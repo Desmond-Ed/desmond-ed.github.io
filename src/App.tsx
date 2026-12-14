@@ -28,17 +28,23 @@ const ADDITIONAL_PROJECTS = PROJECTS.filter((p) => p.tier === "additional");
 const HERO_PREVIEW_PROJECTS = FLAGSHIP_PROJECTS.slice(0, 3);
 
 export default function App() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof document !== "undefined") {
-      return document.documentElement.classList.contains("dark") ? "dark" : "light";
-    }
-    return "dark";
-  });
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [heroPreviewIndex, setHeroPreviewIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const activePreview = HERO_PREVIEW_PROJECTS[heroPreviewIndex];
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light") {
+        setTheme("light");
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
