@@ -29,10 +29,11 @@ export const PROFILE = {
   eyebrow: "Backend, Security & AI Systems Engineer",
   heroHeadline: "I build deterministic AI guardrails and privacy-first software.",
   heroSubheadline:
-    "Helping healthcare clinics, nonprofits, and security-critical teams ship reliable AI and multi-tenant systems backed by hard architecture, not prompt hope.",
+    "Building open-source, local-first AI tools, compliance backends, and security guardrails designed for healthcare clinics, nonprofits, and lean teams.",
   engineeringOrigin:
     "My B.Eng. in Polymer Engineering (Ahmadu Bello University, Zaria) trained me to think in hard process constraints, safety interlocks, and failure modes. I bring that same engineering discipline to backend systems, database isolation, and AI safety.",
   email: "nicelydes@gmail.com",
+  resumeUrl: "/Desmond_Eguono_Resume.pdf",
   github: "https://github.com/Desmond-Ed",
   linkedin: "https://www.linkedin.com/in/desmond-eguono-9065ab317",
   openTo:
@@ -40,10 +41,10 @@ export const PROFILE = {
 };
 
 export const PROOF_STRIP = [
-  { value: "15 / 15", label: "SQL injections blocked (0 retries)" },
-  { value: "22 / 22", label: "Exact CP-SAT schedules (0% violations)" },
-  { value: "RT-01..06", label: "MCP edge firewall red-team suite" },
-  { value: "18,204", label: "openFDA drug recalls indexed weekly" },
+  { value: "DuckDB-WASM & SQL AST", label: "Browser-local analytics with zero raw-row uploads" },
+  { value: "PostgreSQL FORCE RLS", label: "Engine-enforced tenant isolation & SHA-256 chains" },
+  { value: "OR-Tools CP-SAT", label: "Exact constraint scheduling with conflict cores" },
+  { value: "18,204 openFDA Recalls", label: "Weekly automated sync & local watchlist explorer" },
 ];
 
 export const PROJECTS: ProjectItem[] = [
@@ -62,11 +63,11 @@ export const PROJECTS: ProjectItem[] = [
     logo: "/logos/quarry-local.png",
     accentHex: "#06B6D4",
     stack: ["DuckDB-WASM", "TypeScript", "React", "Cloudflare Workers", "Hono"],
-    headlineMetric: "15/15 AST blocks · 30/30 analytical pass · <1.2 KB metadata",
+    headlineMetric: "15/15 SQL injections blocked · 30/30 AST-validated · <1.2 KB metadata",
     metrics: [
-      { label: "Adversarial SQL Blocks", value: "15 / 15 (100%)" },
-      { label: "Analytical Query Pass Rate", value: "30 / 30 (100%)" },
-      { label: "Self-Heal Recovery (<=2 retries)", value: "5 / 5 (100%)" },
+      { label: "Adversarial SQL Blocks", value: "15 / 15 (0 retries)" },
+      { label: "Analytical Queries AST-Validated", value: "30 / 30" },
+      { label: "Self-Heal Recovery (<=2 retries)", value: "5 / 5" },
       { label: "Max Outbound Schema Payload", value: "1,125 bytes (0 raw rows)" },
     ],
     challenge:

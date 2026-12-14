@@ -6,6 +6,7 @@ import {
   Check,
   Code2,
   Copy,
+  FileText,
   Github,
   GraduationCap,
   Linkedin,
@@ -122,17 +123,16 @@ export default function App() {
 
       <main id="top">
         {/* 5-Second Split Hero: Immediate Clarity + Real Live Work Above the Fold */}
-        <section className="bg-grid-editorial border-b border-slate-200/80 dark:border-slate-800/80">
+        <section className="border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              {/* Left: Clear Who / What / Who I Help */}
+              {/* Left: Clear Who / What / Who I Build For */}
               <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
                   {PROFILE.eyebrow}
-                </div>
+                </p>
 
-                <h1 className="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl dark:text-white">
+                <h1 className="mt-4 text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl dark:text-white">
                   {PROFILE.heroHeadline}
                 </h1>
 
@@ -140,20 +140,22 @@ export default function App() {
                   {PROFILE.heroSubheadline}
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-7 flex flex-wrap items-center gap-2.5">
                   <a
                     href="#work"
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                   >
                     View Case Studies
                     <ArrowRight className="h-4 w-4" />
                   </a>
                   <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+                    href={PROFILE.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    <Mail className="h-4 w-4" />
-                    Email Me
+                    <FileText className="h-4 w-4" />
+                    Resume (PDF)
                   </a>
                   <a
                     href={PROFILE.github}
@@ -248,14 +250,14 @@ export default function App() {
               </div>
             </div>
 
-            {/* Quiet Monospace Proof Strip */}
-            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-6 lg:grid-cols-4 dark:border-slate-800/80">
+            {/* Grounded Engineering Scope Strip */}
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-6 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800/80">
               {PROOF_STRIP.map((stat) => (
-                <div key={stat.label}>
-                  <div className="font-mono text-lg font-bold text-slate-950 sm:text-xl dark:text-emerald-400">
+                <div key={stat.value}>
+                  <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {stat.value}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <div className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {stat.label}
                   </div>
                 </div>
