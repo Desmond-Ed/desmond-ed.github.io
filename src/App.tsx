@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
+  BookOpen,
   Check,
   Code2,
   Copy,
-  FileText,
   Github,
   GraduationCap,
-  Layers,
   Linkedin,
   Mail,
   Moon,
@@ -15,22 +15,17 @@ import {
   Sun,
 } from "lucide-react";
 import {
-  ENGINEERING_PILLARS,
-  HERO_STATS,
   PROFILE,
   PROJECTS,
+  PROOF_STRIP,
   STACK_GROUPS,
-  type ProjectCategory,
   type ProjectItem,
 } from "./data/projects";
 import { ProjectDrawer } from "./components/ProjectDrawer";
 
-const CATEGORIES: Array<"All" | ProjectCategory> = [
-  "All",
-  "AI Safety & Guardrails",
-  "Healthcare & Public Interest",
-  "Backend & Data",
-];
+const FLAGSHIP_PROJECTS = PROJECTS.filter((p) => p.tier === "flagship");
+const ADDITIONAL_PROJECTS = PROJECTS.filter((p) => p.tier === "additional");
+const HERO_PREVIEW_PROJECTS = FLAGSHIP_PROJECTS.slice(0, 3);
 
 export default function App() {
   const [theme, setTheme] = useState<"dark" | "light">(() => {
@@ -39,9 +34,11 @@ export default function App() {
     }
     return "dark";
   });
-  const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
+  const [heroPreviewIndex, setHeroPreviewIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const activePreview = HERO_PREVIEW_PROJECTS[heroPreviewIndex];
 
   useEffect(() => {
     const root = document.documentElement;
@@ -53,27 +50,9 @@ export default function App() {
     try {
       localStorage.setItem("theme", theme);
     } catch {
-      // Ignore storage failures in restricted contexts
+      // Ignore storage errors in restricted environments
     }
   }, [theme]);
-
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === "All") return PROJECTS;
-    return PROJECTS.filter((p) => p.categories.includes(activeCategory));
-  }, [activeCategory]);
-
-  const featuredProject = useMemo(
-    () => (activeCategory === "All" ? filteredProjects.find((p) => p.featured) ?? null : null),
-    [activeCategory, filteredProjects]
-  );
-
-  const gridProjects = useMemo(
-    () =>
-      featuredProject
-        ? filteredProjects.filter((p) => p.id !== featuredProject.id)
-        : filteredProjects,
-    [featuredProject, filteredProjects]
-  );
 
   const handleCopyEmail = async () => {
     try {
@@ -87,26 +66,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-[#090D16] dark:text-slate-100">
-      {/* Sticky Top Navigation */}
+      {/* Minimal Sticky Navigation */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090D16]/90">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight">
             <img src="/favicon.svg" alt="Desmond Eguono monogram" className="h-7 w-7 rounded-md" />
-            <span className="text-sm sm:text-base">{PROFILE.name}</span>
+            <span className="text-sm font-bold sm:text-base">{PROFILE.name}</span>
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-slate-600 md:flex dark:text-slate-400">
-            <a href="#systems" className="transition hover:text-slate-950 dark:hover:text-white">
-              Live Systems
+          <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-slate-600 md:flex dark:text-slate-400">
+            <a href="#work" className="transition hover:text-slate-950 dark:hover:text-white">
+              Selected Work
             </a>
-            <a href="#engineering" className="transition hover:text-slate-950 dark:hover:text-white">
-              Engineering
+            <a href="#more-work" className="transition hover:text-slate-950 dark:hover:text-white">
+              More Systems
             </a>
-            <a href="#stack" className="transition hover:text-slate-950 dark:hover:text-white">
-              Stack & Background
-            </a>
-            <a href="#contact" className="transition hover:text-slate-950 dark:hover:text-white">
-              Contact
+            <a href="#about" className="transition hover:text-slate-950 dark:hover:text-white">
+              About & Stack
             </a>
           </nav>
 
@@ -129,99 +105,152 @@ export default function App() {
               <Github className="h-4 w-4" />
             </a>
             <a
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 sm:text-sm dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              href="#contact"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 sm:text-sm dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
             >
-              <Mail className="h-3.5 w-3.5" />
-              Email Me
+              Get in Touch
             </a>
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* Hero Section */}
+        {/* 5-Second Split Hero: Immediate Clarity + Real Live Work Above the Fold */}
         <section className="bg-grid-editorial border-b border-slate-200/80 dark:border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                Open to AI Infrastructure, Backend & Security Roles
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              {/* Left: Clear Who / What / Who I Help */}
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  {PROFILE.eyebrow}
+                </div>
+
+                <h1 className="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl dark:text-white">
+                  {PROFILE.heroHeadline}
+                </h1>
+
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+                  {PROFILE.heroSubheadline}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#work"
+                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  >
+                    View Case Studies
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <Mail className="h-4 w-4" />
+                    Email Me
+                  </a>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                  >
+                    <Github className="h-4 w-4" />
+                    GitHub
+                  </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                    LinkedIn
+                  </a>
+                </div>
               </div>
 
-              <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">
-                {PROFILE.role}
-              </h1>
+              {/* Right: Live Work Visible Immediately Above the Fold */}
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-[#0F1623]">
+                  {/* Switcher bar */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
+                    <div className="flex items-center gap-1" role="tablist" aria-label="Featured live previews">
+                      {HERO_PREVIEW_PROJECTS.map((item, idx) => {
+                        const active = idx === heroPreviewIndex;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setHeroPreviewIndex(idx)}
+                            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                              active
+                                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950"
+                                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                            }`}
+                          >
+                            {item.logo && (
+                              <img src={item.logo} alt="" className="h-3.5 w-3.5 rounded-xs object-contain" />
+                            )}
+                            {item.name}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-              <p className="mt-4 text-lg font-medium text-slate-800 sm:text-xl dark:text-slate-200">
-                {PROFILE.headline}
-              </p>
+                    <a
+                      href={activePreview.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                    >
+                      Live App
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
-                {PROFILE.bio}
-              </p>
+                  {/* Real App Screenshot */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(activePreview)}
+                    className="group relative block w-full overflow-hidden bg-slate-950 text-left"
+                    aria-label={`Open ${activePreview.name} case study`}
+                  >
+                    <img
+                      src={activePreview.screenshot}
+                      alt={`${activePreview.name} live interface preview`}
+                      className="aspect-16/10 w-full object-cover object-top transition duration-300 group-hover:scale-[1.015]"
+                    />
+                  </button>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#systems"
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                >
-                  Explore Live Systems
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Github className="h-4 w-4" />
-                  github.com/Desmond-Ed
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Linkedin className="h-4 w-4" />
-                  LinkedIn
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-500" />
-                      Copied {PROFILE.email}
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      {PROFILE.email}
-                    </>
-                  )}
-                </button>
+                  {/* Caption Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
+                    <span className="font-mono text-[11px] text-slate-700 dark:text-emerald-300">
+                      {activePreview.headlineMetric}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(activePreview)}
+                      className="text-xs font-semibold text-slate-900 hover:underline dark:text-white"
+                    >
+                      Read Case Study
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Verified Proof Bar */}
-            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {HERO_STATS.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-slate-200 bg-white/90 p-4 dark:border-slate-800 dark:bg-[#0F1623]/90"
-                >
-                  <div className="font-mono text-2xl font-bold text-slate-950 dark:text-emerald-400">
+            {/* Quiet Monospace Proof Strip */}
+            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-6 lg:grid-cols-4 dark:border-slate-800/80">
+              {PROOF_STRIP.map((stat) => (
+                <div key={stat.label}>
+                  <div className="font-mono text-lg font-bold text-slate-950 sm:text-xl dark:text-emerald-400">
                     {stat.value}
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                     {stat.label}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    {stat.detail}
                   </div>
                 </div>
               ))}
@@ -229,284 +258,270 @@ export default function App() {
           </div>
         </section>
 
-        {/* Live Production Systems */}
-        <section id="systems" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Verified Live Systems
-              </div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
-                Production software, testable in your browser
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-                Every project below is deployed live, backed by passing automated tests, and includes verifiable security or accuracy benchmarks.
-              </p>
+        {/* Curated Top 4 Flagship Case Studies (Quality over Quantity) */}
+        <section id="work" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="max-w-2xl">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              Selected Case Studies (01 / 04)
             </div>
-
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
-              {CATEGORIES.map((category) => {
-                const active = activeCategory === category;
-                const count =
-                  category === "All"
-                    ? PROJECTS.length
-                    : PROJECTS.filter((p) => p.categories.includes(category)).length;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveCategory(category)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                      active
-                        ? "border-emerald-500 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#0F1623] dark:text-slate-300 dark:hover:border-slate-700"
-                    }`}
-                  >
-                    {category} ({count})
-                  </button>
-                );
-              })}
-            </div>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+              Four flagship systems, live with zero login walls
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+              Each system below solves a real safety, privacy, or optimization failure mode and ships with reproducible proof you can verify in your browser.
+            </p>
           </div>
 
-          {/* Featured Flagship Spotlight */}
-          {featuredProject && (
-            <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0F1623]">
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                <div className="relative border-b border-slate-200 bg-slate-950 lg:col-span-7 lg:border-r lg:border-b-0 dark:border-slate-800">
-                  <img
-                    src={featuredProject.screenshot}
-                    alt={`${featuredProject.name} live workbench screenshot`}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
+          <div className="mt-12 space-y-14">
+            {FLAGSHIP_PROJECTS.map((project, index) => {
+              const reversed = index % 2 === 1;
+              return (
+                <article
+                  key={project.id}
+                  className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 lg:grid-cols-12 dark:border-slate-800 dark:bg-[#0F1623]"
+                >
+                  {/* Visual Column */}
+                  <div
+                    className={`lg:col-span-7 ${reversed ? "lg:order-2" : "lg:order-1"}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="group block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 text-left dark:border-slate-800"
+                      aria-label={`Inspect ${project.name} case study`}
+                    >
+                      <img
+                        src={project.screenshot}
+                        alt={`${project.name} live product interface`}
+                        className="aspect-16/10 w-full object-cover object-top transition duration-300 group-hover:scale-[1.015]"
+                      />
+                    </button>
+                  </div>
 
-                <div className="flex flex-col justify-between p-6 lg:col-span-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
+                  {/* Story Column */}
+                  <div
+                    className={`flex flex-col justify-between lg:col-span-5 ${
+                      reversed ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
+                    <div>
                       <div className="flex items-center gap-2.5">
-                        {featuredProject.logo && (
+                        {project.logo && (
                           <img
-                            src={featuredProject.logo}
-                            alt={`${featuredProject.name} logo`}
+                            src={project.logo}
+                            alt={`${project.name} logo`}
                             className="h-7 w-7 rounded-md object-contain"
                           />
                         )}
-                        <h3 className="text-xl font-bold text-slate-950 dark:text-white">
-                          {featuredProject.name}
-                        </h3>
+                        <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">
+                          0{index + 1} / {project.roleTag}
+                        </span>
                       </div>
-                      <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-cyan-700 dark:text-cyan-300">
-                        Featured Flagship
-                      </span>
-                    </div>
 
-                    <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                      {featuredProject.tagline}
-                    </p>
-
-                    <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                      {featuredProject.summary}
-                    </p>
-
-                    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        Verified Benchmark Proof
-                      </div>
-                      <p className="mt-1 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
-                        {featuredProject.proofHeadline}
+                      <h3 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                        {project.name}
+                      </h3>
+                      <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+                        {project.tagline}
                       </p>
-                    </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {featuredProject.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                      <p className="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        {project.summary}
+                      </p>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
-                    <a
-                      href={featuredProject.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                    >
-                      {featuredProject.liveLabel}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                    <a
-                      href={featuredProject.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      Code
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(featuredProject)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      Architecture Notes
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </article>
-          )}
-
-          {/* Systems Grid */}
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {gridProjects.map((project) => (
-              <article
-                key={project.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300 dark:border-slate-800 dark:bg-[#0F1623] dark:hover:border-slate-700"
-              >
-                <div className="relative aspect-16/10 overflow-hidden border-b border-slate-200 bg-slate-950 dark:border-slate-800">
-                  <img
-                    src={project.screenshot}
-                    alt={`${project.name} live interface screenshot`}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      {project.logo ? (
-                        <img
-                          src={project.logo}
-                          alt={`${project.name} logo`}
-                          className="h-6 w-6 rounded-md object-contain"
-                        />
-                      ) : (
-                        <span
-                          className="flex h-6 w-6 items-center justify-center rounded-md font-mono text-[10px] font-bold text-white"
-                          style={{ backgroundColor: project.accentHex }}
-                        >
-                          {project.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
-                      <div>
-                        <h3 className="text-lg font-bold leading-tight text-slate-950 dark:text-white">
-                          {project.name}
-                        </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {project.tagline}
+                      {/* Proof Box */}
+                      <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          Verified Result
+                        </div>
+                        <p className="mt-1 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+                          {project.headlineMetric}
                         </p>
                       </div>
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {project.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                      {project.summary}
-                    </p>
-
-                    <div className="mt-3.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-emerald-300">
-                      {project.proofHeadline}
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-5 dark:border-slate-800">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                      >
+                        {project.liveLabel}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        Case Study
+                      </button>
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <Code2 className="h-3.5 w-3.5" />
+                        Code
+                      </a>
                     </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
 
-                    <div className="mt-3.5 flex flex-wrap gap-1.5">
-                      {project.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
+        {/* Compact "More Shipped Systems" Index (Keeps Focus Sharp) */}
+        <section
+          id="more-work"
+          className="border-y border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-[#0B111E]"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  More Shipped Systems
+                </div>
+                <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+                  Public-interest data, HRIS & automated ETL
+                </h2>
+              </div>
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+              >
+                All repositories on GitHub
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+
+            <div className="mt-7 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0F1623]">
+              {ADDITIONAL_PROJECTS.map((project) => (
+                <div
+                  key={project.id}
+                  className="grid grid-cols-1 items-center gap-4 p-5 transition hover:bg-white md:grid-cols-12 dark:hover:bg-slate-900/50"
+                >
+                  <div className="flex items-center gap-3 md:col-span-4">
+                    {project.logo ? (
+                      <img
+                        src={project.logo}
+                        alt={`${project.name} logo`}
+                        className="h-7 w-7 shrink-0 rounded-md object-contain"
+                      />
+                    ) : (
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-bold text-white"
+                        style={{ backgroundColor: project.accentHex }}
+                      >
+                        {project.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-950 dark:text-white">
+                        {project.name}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {project.tagline}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+                  <div className="md:col-span-5">
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                      {project.summary}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                      {project.headlineMetric}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 md:col-span-3 md:justify-end">
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white"
                     >
                       {project.liveLabel}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      Code
+                      <ArrowUpRight className="h-3 w-3" />
                     </a>
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
-                      <FileText className="h-3.5 w-3.5" />
-                      Architecture Notes
+                      Notes
                     </button>
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    >
+                      Code
+                    </a>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* How I Engineer */}
-        <section
-          id="engineering"
-          className="border-y border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-[#0B111E]"
-        >
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Engineering Discipline
-            </div>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
-              How I design reliable software
-            </h2>
-
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {ENGINEERING_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.number}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-[#0F1623]"
-                >
-                  <div className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    {pillar.number}
-                  </div>
-                  <h3 className="mt-2 text-base font-bold text-slate-950 dark:text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    {pillar.body}
-                  </p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Core Stack & Background */}
-        <section id="stack" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+        {/* About & Technical Stack */}
+        <section id="about" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
               <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                <Layers className="h-4 w-4" />
+                <GraduationCap className="h-4 w-4" />
+                Engineering Background
+              </div>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Process safety discipline applied to software
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {PROFILE.engineeringOrigin}
+              </p>
+
+              <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0F1623]">
+                <div className="text-sm font-bold text-slate-950 dark:text-white">
+                  B.Eng. Polymer Engineering
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  Ahmadu Bello University, Zaria
+                </div>
+                <div className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                  <span className="font-mono font-semibold text-slate-900 dark:text-emerald-400">
+                    Open to:
+                  </span>{" "}
+                  {PROFILE.openTo}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Core Stack
               </div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-                Tools I build and ship with
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                Production tools I ship with
               </h2>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -532,92 +547,80 @@ export default function App() {
                 ))}
               </div>
             </div>
-
-            <div className="lg:col-span-5">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                <GraduationCap className="h-4 w-4" />
-                Background
-              </div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-                From process constraints to software interlocks
-              </h2>
-
-              <div className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0F1623]">
-                <div>
-                  <div className="text-sm font-bold text-slate-950 dark:text-white">
-                    B.Eng. Polymer Engineering
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Ahmadu Bello University, Zaria
-                  </div>
-                </div>
-
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {PROFILE.engineeringOrigin}
-                </p>
-
-                <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Open To
-                  </div>
-                  <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
-                    {PROFILE.openTo}
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
       </main>
 
-      {/* Contact Footer */}
+      {/* Prominent Frictionless Contact CTA Footer */}
       <footer
         id="contact"
         className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0B111E]"
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
-          <div>
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">
-              Let's build dependable software together
-            </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Reach out directly for engineering roles, fellowships, or public-interest technical collaborations.
-            </p>
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-slate-50 p-7 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-[#0F1623]">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+                Want to work together?
+              </h2>
+              <p className="mt-1.5 max-w-lg text-sm text-slate-600 dark:text-slate-400">
+                Available for backend, AI infrastructure, security engineering, and nonprofit technical fellowships.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              >
+                <Mail className="h-4 w-4" />
+                Email {PROFILE.email}
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Email
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-            >
-              <Mail className="h-4 w-4" />
-              {PROFILE.email}
-            </a>
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <Github className="h-4 w-4" />
-              GitHub
-            </a>
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <Linkedin className="h-4 w-4" />
-              LinkedIn
-            </a>
-          </div>
-        </div>
-
-        <div className="border-t border-slate-200/80 dark:border-slate-800/80">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-500">
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs text-slate-500 sm:flex-row">
             <span>Desmond Eguono. Static edge build with zero trackers or cookies.</span>
-            <span className="font-mono">github.com/Desmond-Ed</span>
+            <div className="flex items-center gap-5">
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-slate-900 dark:hover:text-white"
+              >
+                GitHub
+              </a>
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-slate-900 dark:hover:text-white"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="font-mono transition hover:text-slate-900 dark:hover:text-white"
+              >
+                {PROFILE.email}
+              </a>
+            </div>
           </div>
         </div>
       </footer>

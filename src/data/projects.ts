@@ -1,8 +1,3 @@
-export type ProjectCategory =
-  | "AI Safety & Guardrails"
-  | "Healthcare & Public Interest"
-  | "Backend & Data";
-
 export interface ProjectMetric {
   label: string;
   value: string;
@@ -11,10 +6,10 @@ export interface ProjectMetric {
 export interface ProjectItem {
   id: string;
   name: string;
+  roleTag: string;
   tagline: string;
   summary: string;
-  categories: ProjectCategory[];
-  featured?: boolean;
+  tier: "flagship" | "additional";
   liveUrl: string;
   liveLabel: string;
   repoUrl: string;
@@ -22,257 +17,254 @@ export interface ProjectItem {
   logo?: string;
   accentHex: string;
   stack: string[];
-  proofHeadline: string;
+  headlineMetric: string;
   metrics: ProjectMetric[];
-  problem: string;
-  architecture: string[];
+  challenge: string;
+  contribution: string[];
+  whatTestingProved: string;
 }
 
 export const PROFILE = {
   name: "Desmond Eguono",
-  role: "Backend, Security & AI Systems Engineer",
-  headline: "Deterministic guardrails for probabilistic AI and multi-tenant systems.",
-  bio: "I build production software where correctness and security are enforced by architecture, not hope: exact constraint solvers instead of LLM-guessed schedules, sub-5ms edge firewalls in front of AI agents, zero-row-exfiltration browser analytics, and PostgreSQL FORCE ROW LEVEL SECURITY instead of application-level WHERE clauses.",
+  eyebrow: "Backend, Security & AI Systems Engineer",
+  heroHeadline: "I build deterministic AI guardrails and privacy-first software.",
+  heroSubheadline:
+    "Helping healthcare clinics, nonprofits, and security-critical teams ship reliable AI and multi-tenant systems backed by hard architecture, not prompt hope.",
   engineeringOrigin:
-    "My B.Eng. in Polymer Engineering (Ahmadu Bello University, Zaria) trained me to think in hard process constraints, safety interlocks, and failure modes. That discipline carries directly into how I design, test, and ship software.",
+    "My B.Eng. in Polymer Engineering (Ahmadu Bello University, Zaria) trained me to think in hard process constraints, safety interlocks, and failure modes. I bring that same engineering discipline to backend systems, database isolation, and AI safety.",
   email: "nicelydes@gmail.com",
   github: "https://github.com/Desmond-Ed",
   linkedin: "https://www.linkedin.com/in/desmond-eguono-9065ab317",
-  openTo: "Backend, Full-Stack, AI Infrastructure, Security Engineering, and Data Engineering roles & fellowships",
+  openTo:
+    "Backend, AI Infrastructure, Security Engineering, and Full-Stack roles or fellowships",
 };
 
-export const HERO_STATS = [
-  { value: "7", label: "Live Production Systems", detail: "Cloudflare, Vercel, GitHub Pages, BigQuery" },
-  { value: "15 / 15", label: "SQL AST Injections Blocked", detail: "0 retries on policy reject (QuarryLocal)" },
-  { value: "22 / 22", label: "Exact CP-SAT Solves", detail: "0% hard violations, 53.7ms mean (CadenceSAT)" },
-  { value: "18,204", label: "openFDA Recalls Indexed", detail: "Weekly automated sync (recall-watch)" },
+export const PROOF_STRIP = [
+  { value: "15 / 15", label: "SQL injections blocked (0 retries)" },
+  { value: "22 / 22", label: "Exact CP-SAT schedules (0% violations)" },
+  { value: "RT-01..06", label: "MCP edge firewall red-team suite" },
+  { value: "18,204", label: "openFDA drug recalls indexed weekly" },
 ];
 
 export const PROJECTS: ProjectItem[] = [
   {
     id: "quarry-local",
     name: "QuarryLocal",
-    tagline: "Zero-Upload, Local-First Data Workbench",
+    roleTag: "AI Safety & Local-First Analytics",
+    tagline: "Zero-Upload Browser Data Workbench",
     summary:
-      "Browser-native DuckDB-WASM workbench that lets clinics and lean teams query sensitive spreadsheets in plain language without uploading a single raw row to third-party servers.",
-    categories: ["AI Safety & Guardrails", "Healthcare & Public Interest", "Backend & Data"],
-    featured: true,
+      "Lets small clinics and community teams query sensitive spreadsheets in plain English via DuckDB-WASM without uploading a single raw row to third-party servers.",
+    tier: "flagship",
     liveUrl: "https://quarry-local.sluicewall.workers.dev",
-    liveLabel: "Open Live Workbench",
+    liveLabel: "Try Live Workbench",
     repoUrl: "https://github.com/Desmond-Ed/quarry-local",
     screenshot: "/screenshots/quarry-local.png",
     logo: "/logos/quarry-local.png",
     accentHex: "#06B6D4",
-    stack: ["DuckDB-WASM", "TypeScript", "React", "Cloudflare Workers", "Hono", "node-sql-parser"],
-    proofHeadline: "15/15 adversarial SQL AST blocks (0 retries), 30/30 analytical pass rate, 0 raw cell leaks",
+    stack: ["DuckDB-WASM", "TypeScript", "React", "Cloudflare Workers", "Hono"],
+    headlineMetric: "15/15 AST blocks · 30/30 analytical pass · <1.2 KB metadata",
     metrics: [
-      { label: "Adversarial SQL AST Block Precision", value: "15/15 (100%)" },
-      { label: "Analytical Query AST Pass Rate", value: "30/30 (100%)" },
-      { label: "Self-Healing Recovery (<= 2 retries)", value: "5/5 (100%)" },
-      { label: "Max Outbound Schema Payload", value: "1,125 bytes" },
-      { label: "Raw Row Exfiltration", value: "0 bytes" },
+      { label: "Adversarial SQL Blocks", value: "15 / 15 (100%)" },
+      { label: "Analytical Query Pass Rate", value: "30 / 30 (100%)" },
+      { label: "Self-Heal Recovery (<=2 retries)", value: "5 / 5 (100%)" },
+      { label: "Max Outbound Schema Payload", value: "1,125 bytes (0 raw rows)" },
     ],
-    problem:
-      "Small clinics and community organizations want plain-language answers from spreadsheets, but HIPAA compliance and tight budgets prevent uploading raw records to consumer AI services without a BAA.",
-    architecture: [
-      "All query execution stays inside the user's browser via a @duckdb/duckdb-wasm Web Worker ($0 analytical server compute).",
-      "Zero-row schema serializer sends only column names, DuckDB types, null rates, and min/max bounds (1,125 bytes max, 0 raw cell leaks).",
-      "Dual-layer SQL AST guardrail strips comments, rejects stacked statements, DDL/DML, pragmas, and external file/HTTP reads before execution.",
-      "Separates safety from usability: aborts immediately (0 retries) on security violations, while harmless binder/syntax errors enter a bounded 2-step repair loop.",
+    challenge:
+      "Small clinics and lean teams want plain-language answers from spreadsheets, but HIPAA rules and tight budgets prevent uploading raw records to consumer AI services without a BAA.",
+    contribution: [
+      "Built a zero-row schema serializer that shares only column names, DuckDB types, null rates, and min/max bounds (under 1.2 KB).",
+      "Engineered a dual-layer SQL AST guardrail (comment-stripping lexer + node-sql-parser walk) blocking DDL, DML, pragmas, and external file or HTTP reads before execution.",
+      "Separated safety from usability: aborts immediately (0 retries) on policy violations while routing harmless syntax or schema errors into a bounded 2-step repair loop.",
+      "Deployed with $0 analytical server compute by running all SQL inside a browser DuckDB-WASM Web Worker.",
     ],
+    whatTestingProved:
+      "Prompt tuning alone could not make AI-generated SQL safe. Separating deterministic policy rejection (0 retries) from harmless query repair (<=2 retries) turned an unpredictable model into dependable software for non-specialists.",
   },
   {
     id: "veri-ward",
     name: "VeriWard",
-    tagline: "Multi-Tenant Healthcare Compliance & Security Engine",
+    roleTag: "Healthcare Compliance & Database Security",
+    tagline: "Multi-Tenant Clinic & Vendor Compliance Engine",
     summary:
-      "Clinic and vendor compliance platform enforcing tenant isolation directly inside PostgreSQL 16 via FORCE ROW LEVEL SECURITY, anti-escalation RBAC, and a SHA-256 hash-chained audit ledger.",
-    categories: ["Healthcare & Public Interest", "Backend & Data"],
+      "Continuous vendor risk assessment, automated BAA tracking, and SHA-256 hash-chained audit trails with tenant isolation enforced directly inside PostgreSQL 16.",
+    tier: "flagship",
     liveUrl: "https://veri-ward.vercel.app",
-    liveLabel: "Launch Live App",
+    liveLabel: "Try Live Platform",
     repoUrl: "https://github.com/Desmond-Ed/veri-ward",
     screenshot: "/screenshots/veri-ward.png",
     logo: "/logos/veri-ward.png",
     accentHex: "#10B981",
-    stack: ["Next.js 15", "PostgreSQL 16", "FORCE RLS", "Drizzle ORM", "TypeScript", "Semgrep"],
-    proofHeadline: "SEC-01..SEC-05 adversarial breach suite, Semgrep tenant-isolation rules, SHA-256 audit chain",
+    stack: ["Next.js 15", "PostgreSQL 16", "FORCE RLS", "Drizzle ORM", "Semgrep"],
+    headlineMetric: "PostgreSQL FORCE RLS · SEC-01..05 breach suite · SHA-256 chain",
     metrics: [
       { label: "Tenant Isolation Layer", value: "PostgreSQL FORCE RLS" },
       { label: "Adversarial Breach Suite", value: "SEC-01..SEC-05" },
-      { label: "Audit Trail Integrity", value: "SHA-256 Hash Chain" },
-      { label: "Browser Hardening", value: "Nonce-Based OWASP CSP" },
+      { label: "Audit Ledger Integrity", value: "SHA-256 Hash Chain" },
+      { label: "Browser Hardening", value: "Nonce OWASP CSP" },
     ],
-    problem:
-      "Multi-tenant healthcare SaaS apps often rely on application-level WHERE clauses that fail silently when a single query omits a tenant filter, risking cross-clinic PHI and BAA leakage.",
-    architecture: [
-      "Pushes tenant isolation down to the database engine using PostgreSQL 16 FORCE ROW LEVEL SECURITY policies bound to session context.",
-      "Anti-escalation RBAC matrix separates Clinic Admin, Auditor, and External Vendor scopes with server-side permission checks.",
-      "Immutable SHA-256 hash-chained audit ledger detects tampering across vendor assessments and BAA status changes.",
-      "Static Semgrep tenant-isolation rules and adversarial breach tests verify isolation in CI.",
+    challenge:
+      "Multi-tenant healthcare apps often depend on application-level WHERE clauses. One missed filter in a single endpoint can leak vendor BAAs and clinic compliance records across organizations.",
+    contribution: [
+      "Pushed tenant isolation down to PostgreSQL 16 using FORCE ROW LEVEL SECURITY bound to per-request session context.",
+      "Implemented anti-escalation RBAC separating Clinic Admin, Auditor, and External Vendor permissions on the server.",
+      "Built an immutable SHA-256 hash-chained audit ledger with client-verifiable integrity checks.",
+      "Added custom Semgrep tenant-isolation rules and an adversarial breach suite (SEC-01..SEC-05) in CI.",
     ],
+    whatTestingProved:
+      "Even if an application route omits a tenant filter, PostgreSQL FORCE RLS blocks cross-tenant reads at the storage engine boundary, eliminating an entire class of silent data-leak bugs.",
   },
   {
     id: "sluice-wall",
     name: "SluiceWall",
+    roleTag: "Agent Security & Edge Infrastructure",
     tagline: "MCP Agent Firewall & HITL Command Center",
     summary:
-      "Sub-5ms Cloudflare Workers edge proxy sitting in front of Model Context Protocol (MCP) tool servers to block header smuggling, tool rug-pulls, DLP secret leaks, and prompt injection.",
-    categories: ["AI Safety & Guardrails", "Backend & Data"],
+      "Sub-5ms Cloudflare Workers edge proxy that sits in front of MCP tool servers to block header smuggling, tool rug-pulls, DLP secret leaks, and prompt injection.",
+    tier: "flagship",
     liveUrl: "https://sluicewall-proxy.sluicewall.workers.dev",
-    liveLabel: "Open Live Demo",
+    liveLabel: "Try Attack Simulator",
     repoUrl: "https://github.com/Desmond-Ed/sluice-wall",
     screenshot: "/screenshots/sluice-wall.png",
     logo: "/logos/sluice-wall.png",
     accentHex: "#10B981",
-    stack: ["Cloudflare Workers", "TypeScript", "MCP", "Upstash Redis", "Neon Postgres", "React"],
-    proofHeadline: "RT-01..RT-06 red-team suite inside workerd, <5ms edge inspection, digest-bound HITL approvals",
+    stack: ["Cloudflare Workers", "TypeScript", "MCP", "Upstash Redis", "Neon Postgres"],
+    headlineMetric: "<5ms edge inspection · RT-01..06 passing · Digest-bound HITL",
     metrics: [
       { label: "Red-Team Attack Suite", value: "RT-01..RT-06 Passing" },
       { label: "Edge Proxy Overhead", value: "< 5 ms" },
-      { label: "Unit & Red-Team Tests", value: "63 / 63 Passing" },
-      { label: "Approval Binding", value: "Cryptographic Digest" },
+      { label: "Automated Tests", value: "63 / 63 Passing" },
+      { label: "Approval Security", value: "Cryptographic Digest" },
     ],
-    problem:
-      "Autonomous AI agents calling external MCP tools are vulnerable to tool definition rug-pulls, hidden prompt injection in tool outputs, credential exfiltration, and unreviewed destructive actions.",
-    architecture: [
-      "Inspects every JSON-RPC MCP request and response at the Cloudflare edge before payloads reach upstream tools or models.",
-      "Pins tool schemas by cryptographic hash to detect and block silent server-side tool rug-pulls.",
-      "Enforces digest-bound Human-in-the-Loop (HITL) holds for high-risk tool invocations and scrubs DLP secret patterns.",
-      "Records every allow, hold, and block decision to a verifiable SHA-256 hash-chained audit ledger.",
+    challenge:
+      "AI agents calling external MCP tools are exposed to silent tool definition rug-pulls, hidden prompt injection inside tool responses, secret exfiltration, and unreviewed destructive actions.",
+    contribution: [
+      "Built a Cloudflare Workers edge proxy inspecting JSON-RPC MCP traffic with under 5ms added latency.",
+      "Pinned upstream tool schemas by cryptographic hash so modified tool definitions trigger immediate blocks.",
+      "Designed a digest-bound Human-in-the-Loop (HITL) approval queue with DLP secret scrubbing and a SHA-256 audit ledger.",
+      "Shipped an interactive live Attack Simulator (RT-01..RT-05) so reviewers can fire real probes in one click.",
     ],
+    whatTestingProved:
+      "Running the full red-team suite inside Cloudflare's workerd runtime verified that edge-level inspection stops tool rug-pulls and secret leaks before malicious responses ever reach the model context.",
   },
   {
     id: "cadence-sat",
     name: "CadenceSAT",
-    tagline: "Neuro-Symbolic Constraint Scheduler",
+    roleTag: "Neuro-Symbolic AI & Optimization",
+    tagline: "Exact Constraint Scheduler (OR-Tools CP-SAT)",
     summary:
-      "Compiles natural-language scheduling policies into typed ConstraintIR and solves mathematically exact fleet and clinic nurse schedules using Google OR-Tools CP-SAT.",
-    categories: ["AI Safety & Guardrails", "Healthcare & Public Interest"],
+      "Compiles natural-language scheduling policies into typed ConstraintIR and solves mathematically exact fleet dispatch and clinic nurse rosters with conflict explanations.",
+    tier: "flagship",
     liveUrl: "https://cadence-sat.pages.dev",
-    liveLabel: "Open Live Scheduler",
+    liveLabel: "Try Live Scheduler",
     repoUrl: "https://github.com/Desmond-Ed/cadence-sat",
     screenshot: "/screenshots/cadence-sat.png",
     logo: "/logos/cadence-sat.png",
     accentHex: "#6366F1",
-    stack: ["FastAPI", "Python", "OR-Tools CP-SAT", "Pydantic v2", "React", "Cloudflare Pages"],
-    proofHeadline: "22/22 feasible scenarios solved (0% hard violations vs 100% greedy), 8/8 exact conflict cores",
+    stack: ["FastAPI", "Python", "OR-Tools CP-SAT", "Pydantic v2", "React"],
+    headlineMetric: "22/22 feasible solves · 0% violations · 8/8 exact conflict cores",
     metrics: [
       { label: "Feasible Scenarios Solved", value: "22 / 22 (100%)" },
       { label: "Hard Constraint Violations", value: "0% (vs 100% greedy)" },
-      { label: "Exact Conflict Cores Found", value: "8 / 8 (100%)" },
+      { label: "Exact Conflict Cores", value: "8 / 8 (100%)" },
       { label: "Mean Solve Latency", value: "53.7 ms" },
     ],
-    problem:
-      "LLMs hallucinate when asked to generate multi-constraint shift or dispatch schedules directly, silently violating federal rest gaps, license requirements, or availability windows.",
-    architecture: [
-      "Separates intent parsing from optimization: natural-language policies compile into strict Pydantic v2 ConstraintIR schemas.",
-      "Google OR-Tools CP-SAT solves exact assignments across 7-day shift matrices with zero hard constraint violations.",
-      "When rules conflict, the solver extracts minimal unsatisfiable conflict cores so operators see exactly which rules collide.",
-      "Exports verified schedules directly to CSV and iCalendar (.ics) formats.",
+    challenge:
+      "LLMs hallucinate when generating multi-constraint shift schedules directly, silently breaking rest-gap policies, clinical coverage minimums, or staff availability rules.",
+    contribution: [
+      "Separated natural-language rule compilation (strict Pydantic v2 ConstraintIR) from mathematical optimization (Google OR-Tools CP-SAT).",
+      "Implemented unsatisfiable conflict-core extraction so operators immediately see which specific policies collide.",
+      "Built a full 7-day interactive schedule matrix with instant CSV and iCalendar (.ics) export.",
     ],
+    whatTestingProved:
+      "Across 22 benchmark scenarios, the neuro-symbolic solver achieved 0% hard violations in 53.7ms mean latency (compared to 100% violation rate on a greedy baseline) and isolated 8/8 exact conflict cores.",
   },
   {
     id: "recall-watch",
     name: "recall-watch",
+    roleTag: "Public Health Data",
     tagline: "openFDA Drug Recall Explorer",
     summary:
-      "Fast, local-first search and monitoring over 18,204+ openFDA drug enforcement recalls across Class I, II, and III severity tiers with browser-local drug watchlists.",
-    categories: ["Healthcare & Public Interest"],
+      "Local-first search and browser watchlist across 18,204+ openFDA drug recalls, auto-loading recent ongoing Class I and Class II recalls with weekly automated syncs.",
+    tier: "additional",
     liveUrl: "https://desmond-ed.github.io/recall-watch/",
-    liveLabel: "Open Live Explorer",
+    liveLabel: "Live Explorer",
     repoUrl: "https://github.com/Desmond-Ed/recall-watch",
     screenshot: "/screenshots/recall-watch.png",
     logo: "/logos/recall-watch.png",
     accentHex: "#0D5C46",
-    stack: ["TypeScript", "React", "Express", "PostgreSQL", "GitHub Pages", "openFDA API"],
-    proofHeadline: "18,204 openFDA drug recalls indexed, automated weekly refresh, 44/44 frontend tests passing",
+    stack: ["TypeScript", "React", "Express", "PostgreSQL", "GitHub Pages"],
+    headlineMetric: "18,204 recalls · Weekly automated CI · 44/44 tests",
     metrics: [
-      { label: "Indexed Drug Recalls", value: "18,204" },
-      { label: "Refresh Cadence", value: "Weekly Automated CI" },
-      { label: "Initial Critical Feed", value: "Top 10 Class I & II" },
-      { label: "Web Test Suite", value: "44 / 44 Passing" },
+      { label: "Indexed Recalls", value: "18,204" },
+      { label: "Refresh Cadence", value: "Weekly GitHub Actions" },
+      { label: "Frontend Test Suite", value: "44 / 44 Passing" },
     ],
-    problem:
-      "Clinicians, pharmacists, and patients need quick visibility into active Class I and Class II drug recalls without navigating slow government search tables or creating accounts.",
-    architecture: [
-      "Weekly GitHub Actions pipeline syncs openFDA enforcement records into PostgreSQL, validates a compact v2 static snapshot, and deploys to GitHub Pages.",
-      "Auto-loads the 10 most recent ongoing Class I and Class II recalls immediately on mount with instant client-side filtering.",
-      "Persists custom drug watchlists in local browser storage with zero server tracking or login friction.",
+    challenge:
+      "Pharmacists, clinicians, and patients need fast access to ongoing Class I and Class II drug recalls without wrestling with slow government tables or creating accounts.",
+    contribution: [
+      "Automated a weekly PostgreSQL sync and verified v2 static snapshot export to GitHub Pages.",
+      "Auto-loaded the 10 most recent ongoing Class I and II recalls on mount with instant search and local watchlist persistence.",
     ],
+    whatTestingProved:
+      "Static snapshot delivery eliminates ongoing server costs while keeping search instant across 18,204+ enforcement records.",
   },
   {
     id: "employee-management",
     name: "Employee Management",
+    roleTag: "Full-Stack RBAC",
     tagline: "Role-Based Personnel Ledger",
     summary:
-      "Multi-role (Admin, HR, Employee) HRIS platform featuring server-resolved RBAC, atomic leave accounting, Celery payroll PDF generation, and forensic before/after audit diffs.",
-    categories: ["Backend & Data"],
+      "Multi-role (Admin, HR, Employee) platform with server-resolved RBAC, atomic leave accounting, Celery payroll PDFs, and forensic audit diffs.",
+    tier: "additional",
     liveUrl: "https://employee-management-woad-seven.vercel.app",
-    liveLabel: "Open Live Portal",
+    liveLabel: "Live Portal",
     repoUrl: "https://github.com/Desmond-Ed/employee-management",
     screenshot: "/screenshots/employee-management.png",
     accentHex: "#6366F1",
-    stack: ["Django", "Django REST Framework", "PostgreSQL", "Celery", "React", "JWT"],
-    proofHeadline: "Full pytest + Vitest (77/77) CI gate, rotating/blacklisted JWTs, atomic leave transactions",
+    stack: ["Django", "DRF", "PostgreSQL", "Celery", "React"],
+    headlineMetric: "77/77 Vitest + Pytest CI · Rotating JWT · Atomic leave ledger",
     metrics: [
-      { label: "Frontend Test Suite", value: "77 / 77 Passing" },
+      { label: "Frontend Tests", value: "77 / 77 Passing" },
       { label: "Auth Security", value: "Rotating + Blacklisted JWT" },
-      { label: "Leave Accounting", value: "Atomic DB Transactions" },
-      { label: "Auditability", value: "Forensic Field Diffs" },
+      { label: "Audit Trail", value: "Forensic Field Diffs" },
     ],
-    problem:
-      "Internal personnel tools frequently suffer from privilege leaks between HR and staff views, race conditions in leave balance updates, and opaque payroll record changes.",
-    architecture: [
-      "Enforces server-resolved role permissions across Admin, HR, and Employee endpoints with rotating and blacklisted JWT refresh tokens.",
-      "Executes leave approvals inside atomic database transactions to guarantee balance integrity under concurrent requests.",
-      "Generates downloadable payroll PDFs asynchronously and logs structured forensic diffs for sensitive personnel mutations.",
+    challenge:
+      "Internal HR systems frequently leak privilege across roles, suffer race conditions on leave balances, and lack audit trails for payroll edits.",
+    contribution: [
+      "Enforced server-resolved role permissions with rotating and blacklisted JWTs.",
+      "Wrapped leave approvals in atomic database transactions and logged before/after forensic audit diffs.",
     ],
+    whatTestingProved:
+      "Automated Pytest and Vitest CI gates catch RBAC regressions and leave balance edge cases before deployment.",
   },
   {
     id: "marketing-data-pipeline",
     name: "Marketing Data Pipeline",
+    roleTag: "Data Engineering ETL",
     tagline: "Automated HubSpot to BigQuery ETL",
     summary:
-      "Daily scheduled Node.js ETL pipeline extracting HubSpot CRM contacts behind automated quality gates, SHA-256 email pseudonymization, partitioned BigQuery tables, and aggregate-only BI publishing.",
-    categories: ["Backend & Data"],
+      "Daily scheduled Node.js ETL with SHA-256 email pseudonymization, automated quality gates, partitioned BigQuery tables, and aggregate-only Looker Studio reporting.",
+    tier: "additional",
     liveUrl: "https://datastudio.google.com/reporting/f517ada2-4800-4078-92be-2926c07fe757",
-    liveLabel: "View Live Dashboard",
+    liveLabel: "Live Dashboard",
     repoUrl: "https://github.com/Desmond-Ed/marketing-data-pipeline",
     screenshot: "/screenshots/marketing-data-pipeline.png",
     accentHex: "#0284C7",
-    stack: ["Node.js", "Google BigQuery", "GoogleSQL", "Google Sheets API", "Looker Studio", "GitHub Actions"],
-    proofHeadline: "Daily 05:15 UTC automated runs passing continuously, 19/19 Vitest tests, aggregate-only BI boundary",
+    stack: ["Node.js", "BigQuery", "GoogleSQL", "Looker Studio", "GitHub Actions"],
+    headlineMetric: "Daily 05:15 UTC cron · 19/19 Vitest · Aggregate-only BI",
     metrics: [
-      { label: "Scheduled Execution", value: "Daily 05:15 UTC" },
-      { label: "Automated Unit Tests", value: "19 / 19 Passing" },
-      { label: "Reject-Rate Quality Gate", value: "<= 20% Threshold" },
-      { label: "BI Privacy Boundary", value: "Aggregate-Only Tabs" },
+      { label: "Schedule", value: "Daily 05:15 UTC" },
+      { label: "Unit Tests", value: "19 / 19 Passing" },
+      { label: "Privacy Boundary", value: "Aggregate-Only Sheets" },
     ],
-    problem:
-      "Connecting BI dashboards directly to raw CRM tables exposes contact PII and warehouse credentials to the reporting layer while silently propagating malformed records.",
-    architecture: [
-      "Paginated HubSpot v3 extractor with Retry-After and exponential backoff feeds strict validation and deduplication quality gates.",
-      "Stores SHA-256 email hashes and domains in idempotent day-partitioned BigQuery tables (WRITE_TRUNCATE) without persisting raw email addresses.",
-      "Publishes only pre-aggregated BigQuery SQL reporting models to Google Sheets for Looker Studio, keeping raw records and credentials out of BI.",
+    challenge:
+      "Connecting BI tools directly to raw CRM tables exposes contact PII and warehouse credentials to the reporting layer.",
+    contribution: [
+      "Built a paginated HubSpot extractor with Retry-After backoff, 20% reject-rate quality gates, and SHA-256 email pseudonymization.",
+      "Published only pre-aggregated BigQuery SQL views to Google Sheets for Looker Studio.",
     ],
-  },
-];
-
-export const ENGINEERING_PILLARS = [
-  {
-    number: "01",
-    title: "Never trust probabilistic outputs blindly",
-    body: "LLMs translate human intent; deterministic engines (OR-Tools CP-SAT, dual-layer SQL AST parsers, Pydantic/Zod strict schemas, and policy evaluators) validate and execute.",
-  },
-  {
-    number: "02",
-    title: "Push invariants down to the lowest layer",
-    body: "Tenant isolation belongs in PostgreSQL FORCE RLS, audit integrity belongs in SHA-256 hash chains and database triggers, and secret scrubbing belongs at the edge before requests leave the perimeter.",
-  },
-  {
-    number: "03",
-    title: "Prove it with adversarial tests and live deploys",
-    body: "Every flagship system ships with reproducible benchmarks or adversarial breach suites (RT-*, SEC-*, SQL AST injection suites) and runs live on low-cost cloud and edge infrastructure.",
+    whatTestingProved:
+      "Continuous daily scheduled runs confirm idempotent daily partitions and clean privacy separation between warehouse and BI.",
   },
 ];
 
@@ -283,14 +275,14 @@ export const STACK_GROUPS = [
   },
   {
     title: "Backend & Edge",
-    items: ["Cloudflare Workers / Pages", "Node.js", "Hono", "FastAPI", "Django / DRF", "Next.js App Router", "Express"],
+    items: ["Cloudflare Workers / Pages", "Node.js", "Hono", "FastAPI", "Django / DRF", "Next.js 15"],
   },
   {
-    title: "Data & Storage",
-    items: ["PostgreSQL (FORCE RLS, pgvector)", "DuckDB-WASM", "Google BigQuery", "Upstash Redis", "Drizzle ORM"],
+    title: "Data & Security",
+    items: ["PostgreSQL FORCE RLS", "DuckDB-WASM", "Google BigQuery", "Upstash Redis", "Drizzle ORM"],
   },
   {
-    title: "Verification & Infra",
-    items: ["Google OR-Tools CP-SAT", "Pytest & Vitest", "Semgrep", "Docker", "GitHub Actions"],
+    title: "Verification",
+    items: ["OR-Tools CP-SAT", "Pytest & Vitest", "Semgrep", "Docker", "GitHub Actions"],
   },
 ];

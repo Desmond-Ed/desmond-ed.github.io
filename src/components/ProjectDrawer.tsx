@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ArrowUpRight, CheckCircle2, Code2, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Code2, Lightbulb, ShieldCheck, X } from "lucide-react";
 import type { ProjectItem } from "../data/projects";
 
 interface ProjectDrawerProps {
@@ -21,10 +21,10 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="drawer-project-title"
+      aria-labelledby="case-study-title"
       onClick={onClose}
     >
       <div
@@ -48,8 +48,8 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
               </span>
             )}
             <div>
-              <h2 id="drawer-project-title" className="text-base font-semibold">
-                {project.name}
+              <h2 id="case-study-title" className="text-base font-bold">
+                {project.name}: Case Study
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">{project.tagline}</p>
             </div>
@@ -58,18 +58,18 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close architecture notes"
+            aria-label="Close case study"
             className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-6 p-6">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
+        <div className="space-y-7 p-6">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-950 dark:border-slate-800">
             <img
               src={project.screenshot}
-              alt={`${project.name} live interface screenshot`}
+              alt={`${project.name} live interface`}
               className="aspect-16/10 w-full object-cover object-top"
             />
           </div>
@@ -79,7 +79,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
             >
               {project.liveLabel}
               <ArrowUpRight className="h-4 w-4" />
@@ -88,35 +88,37 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800/80"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Code2 className="h-4 w-4" />
               Source Code
             </a>
           </div>
 
+          {/* 1. Challenge */}
           <section className="space-y-2">
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Problem Statement
+              01. The Challenge
             </h3>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {project.problem}
+              {project.challenge}
             </p>
           </section>
 
+          {/* 2. Verified Outcomes */}
           <section className="space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
-              Verified Proof & Metrics
+              02. Verified Outcomes
             </h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {project.metrics.map((metric) => (
                 <div
                   key={metric.label}
                   className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/60"
                 >
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">{metric.label}</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 dark:text-emerald-400">
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-slate-950 dark:text-emerald-400">
                     {metric.value}
                   </div>
                 </div>
@@ -124,12 +126,13 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             </div>
           </section>
 
+          {/* 3. Contribution & Architecture */}
           <section className="space-y-3">
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Architecture & Guardrails
+              03. What I Built & Architectural Decisions
             </h3>
             <ul className="space-y-2.5">
-              {project.architecture.map((point) => (
+              {project.contribution.map((point) => (
                 <li
                   key={point}
                   className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
@@ -141,9 +144,21 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             </ul>
           </section>
 
+          {/* 4. What Testing Proved */}
+          <section className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
+            <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <Lightbulb className="h-4 w-4" />
+              04. What Testing Proved
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              {project.whatTestingProved}
+            </p>
+          </section>
+
+          {/* Stack */}
           <section className="space-y-2.5">
             <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Core Stack
+              Tech Stack
             </h3>
             <div className="flex flex-wrap gap-2">
               {project.stack.map((tech) => (
