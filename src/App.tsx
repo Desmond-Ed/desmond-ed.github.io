@@ -77,7 +77,11 @@ export default function App() {
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090D16]/90">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <img src="/favicon.svg" alt="Desmond Eguono monogram" className="h-7 w-7 rounded-md" />
+            <img
+              src="/avatar.png"
+              alt="Desmond Eguono"
+              className="h-8 w-8 rounded-full object-cover ring-1 ring-slate-300 dark:ring-slate-700"
+            />
             <span className="text-sm font-bold sm:text-base">{PROFILE.name}</span>
           </a>
 
