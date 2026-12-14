@@ -3,7 +3,7 @@
 Static portfolio showcasing live backend, security, public-interest, and AI systems built by **Desmond Eguono**.
 
 - **GitHub Pages:** https://desmond-ed.github.io
-- **Cloudflare Pages:** https://desmond-eguono.pages.dev
+- **Cloudflare Workers (Pages):** https://desmond-eguono.sluicewall.workers.dev
 
 ## Local Development
 
